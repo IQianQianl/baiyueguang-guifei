@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>当上白月光贵妃之后只想恃宠而骄</title>
+<style>
+/* ============================================================
+   style.css —— 唐风界面
+   ============================================================ */
+
+:root {
+  --ink: #2b2118;
+  --ink-soft: #5c4b3c;
+  --paper: #f4ece0;
+  --paper-deep: #e8dcc9;
+  --gold: #b08d57;
+  --gold-light: #d4b27e;
+  --red: #8c3b3b;
+  --red-soft: #a95555;
+  --line: #cbb99c;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  margin: 0;
+  font-family: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  line-height: 1.7;
+}
+
+#app { max-width: 560px; margin: 0 auto; padding: 16px 14px 40px; }
+
+.screen { animation: fade .35s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- 标题页 ---------- */
+.title-screen { text-align: center; padding-top: 56px; }
+
+.title-block h1 {
+  font-size: 25px;
+  letter-spacing: 2px;
+  margin: 0 0 10px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.title-block .sub {
+  color: var(--ink-soft);
+  font-size: 13px;
+  letter-spacing: 3px;
+  margin: 0 0 48px;
+}
+
+.title-actions { display: flex; flex-direction: column; gap: 12px; max-width: 240px; margin: 0 auto 40px; }
+
+/* ---------- 按钮 ---------- */
+.btn {
+  font-family: inherit;
+  font-size: 15px;
+  padding: 11px 20px;
+  border: 1px solid var(--line);
+  background: #fbf6ee;
+  color: var(--ink);
+  border-radius: 4px;
+  cursor: pointer;
+  letter-spacing: 2px;
+  transition: .2s;
+}
+.btn:hover:not(:disabled) { border-color: var(--gold); background: #fff; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn.primary { background: var(--red); color: #f8eddc; border-color: var(--red); }
+.btn.primary:hover:not(:disabled) { background: var(--red-soft); }
+.btn.small { font-size: 13px; padding: 6px 12px; letter-spacing: 1px; }
+.btn.tiny { font-size: 12px; padding: 5px 10px; letter-spacing: 0; }
+.btn.wide { display: block; width: 100%; margin-bottom: 8px; }
+.btn.ghost { background: transparent; }
+
+/* ---------- 存档面板 ---------- */
+.slot-panel {
+  background: #fbf6ee;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 14px;
+  text-align: left;
+}
+.slot-panel h3 { margin: 0 0 10px; font-size: 14px; letter-spacing: 2px; color: var(--ink-soft); font-weight: normal; }
+.slot-panel.inner { margin-top: 12px; max-height: 200px; overflow-y: auto; }
+
+.slot-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--paper-deep);
+  font-size: 13px;
+}
+.slot-row:last-child { border-bottom: none; }
+.slot-row > span:first-child { flex: 1; color: var(--ink-soft); }
+.slot-time { color: var(--gold); font-size: 12px; }
+
+.empty { color: var(--ink-soft); font-size: 13px; text-align: center; padding: 14px 0; opacity: .7; }
+
+/* ---------- 分配页 ---------- */
+.alloc-screen h2 { text-align: center; letter-spacing: 6px; font-weight: normal; font-size: 20px; margin-bottom: 6px; }
+.alloc-screen .sub { text-align: center; font-size: 13px; color: var(--ink-soft); margin-bottom: 24px; }
+
+.alloc-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+
+.alloc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fbf6ee;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 12px 14px;
+}
+.alloc-name { font-size: 15px; letter-spacing: 2px; }
+.alloc-name small { display: block; font-size: 11px; color: var(--ink-soft); letter-spacing: 0; margin-top: 2px; }
+.alloc-ctrl { display: flex; align-items: center; gap: 10px; }
+.alloc-val { min-width: 28px; text-align: center; font-size: 18px; color: var(--red); }
+
+.alloc-total { text-align: center; font-size: 14px; margin-bottom: 20px; color: var(--ink-soft); }
+.alloc-total span { color: var(--red); font-size: 18px; }
+.alloc-actions { display: flex; gap: 10px; }
+.alloc-actions .btn { flex: 1; }
+
+/* ---------- 主界面 ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #fbf6ee;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.topbar .time { flex: 1; letter-spacing: 1px; color: var(--ink); }
+.topbar .cash { color: var(--gold); }
+.topbar .social { color: var(--ink-soft); }
+
+.stats-panel {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.stat-item {
+  background: #fbf6ee;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 7px 4px;
+  text-align: center;
+}
+.stat-name { display: block; font-size: 10px; color: var(--ink-soft); letter-spacing: 1px; }
+.stat-val { display: block; font-size: 16px; color: var(--red); }
+
+.banner {
+  background: linear-gradient(90deg, #f3e2c8, #fbf6ee);
+  border: 1px solid var(--gold-light);
+  border-radius: 4px;
+  padding: 8px;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: var(--red);
+  margin-bottom: 12px;
+}
+
+/* ---------- 分页 ---------- */
+.tab-bar { display: flex; gap: 0; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.tab {
+  flex: 1;
+  font-family: inherit;
+  font-size: 13px;
+  padding: 9px 0;
+  border: none;
+  background: #fbf6ee;
+  color: var(--ink-soft);
+  letter-spacing: 2px;
+  cursor: pointer;
+  border-right: 1px solid var(--line);
+}
+.tab:last-child { border-right: none; }
+.tab.active { background: var(--red); color: #f8eddc; }
+
+.tab-content { margin-bottom: 20px; min-height: 200px; }
+
+/* ---------- 行动卡 ---------- */
+.action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.action-card {
+  font-family: inherit;
+  text-align: left;
+  background: #fbf6ee;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 11px 12px;
+  cursor: pointer;
+  transition: .2s;
+}
+.action-card:hover { border-color: var(--gold); background: #fff; transform: translateY(-1px); }
+.action-name { font-size: 14px; letter-spacing: 1px; margin-bottom: 3px; color: var(--ink); }
+.action-name .cost { font-size: 11px; color: var(--gold); margin-left: 5px; }
+.action-desc { font-size: 11px; color: var(--ink-soft); line-height: 1.5; }
+
+/* ---------- 人物卡 ---------- */
+.people-list { display: flex; flex-direction: column; gap: 8px; }
+
+.person-card {
+  font-family: inherit;
+  text-align: left;
+  width: 100%;
+  background: #fbf6ee;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+div.person-card { cursor: default; }
+button.person-card:hover { border-color: var(--gold); background: #fff; }
+
+.person-name { font-size: 14px; letter-spacing: 1px; margin-bottom: 5px; }
+.person-title { font-size: 11px; color: var(--ink-soft); margin-left: 6px; letter-spacing: 0; }
+.person-desc { font-size: 12px; color: var(--ink-soft); margin-bottom: 6px; }
+
+.favor-bar { height: 5px; background: var(--paper-deep); border-radius: 3px; overflow: hidden; margin-bottom: 4px; }
+.favor-fill { height: 100%; background: linear-gradient(90deg, var(--gold-light), var(--red-soft)); transition: width .3s; }
+.favor-num { font-size: 11px; color: var(--ink-soft); }
+
+.romance-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  background: var(--red);
+  color: #f8eddc;
+  border-radius: 2px;
+  font-size: 10px;
+}
+
+.gift-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+/* ---------- 事件页 ---------- */
+.event-screen { text-align: center; padding-top: 30px; }
+.event-screen h2 { letter-spacing: 6px; font-weight: normal; font-size: 21px; margin-bottom: 16px; }
+.event-desc {
+  font-size: 14px;
+  color: var(--ink-soft);
+  line-height: 2;
+  background: #fbf6ee;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 18px 16px;
+  margin-bottom: 20px;
+  text-align: left;
+}
+.event-options { display: flex; flex-direction: column; gap: 10px; }
+.option { text-align: left; line-height: 1.6; }
+.option small { display: block; font-size: 11px; color: var(--ink-soft); margin-top: 3px; }
+.option.ok { border-color: var(--gold); }
+.option.bad { opacity: .65; }
+
+.placeholder {
+  padding: 30px;
+  border: 1px dashed var(--line);
+  border-radius: 4px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+/* ---------- 日志 ---------- */
+.log-panel h3 { font-size: 13px; letter-spacing: 3px; color: var(--ink-soft); font-weight: normal; margin: 0 0 8px; }
+.log-list { display: flex; flex-direction: column; gap: 5px; }
+.log-item {
+  font-size: 12px;
+  color: var(--ink-soft);
+  background: #fbf6ee;
+  border-left: 2px solid var(--gold-light);
+  padding: 6px 10px;
+  border-radius: 2px;
+  line-height: 1.6;
+}
+
+/* ---------- 弹窗 ---------- */
+.modal-mask {
+  position: fixed; inset: 0;
+  background: rgba(43, 33, 24, .45);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  z-index: 100;
+  animation: fade .2s;
+}
+.modal {
+  width: 100%; max-width: 380px;
+  background: var(--paper);
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  padding: 18px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.modal h3 { margin: 0 0 14px; font-size: 15px; letter-spacing: 4px; text-align: center; font-weight: normal; color: var(--ink-soft); }
+
+/* ---------- 提示 ---------- */
+.toast {
+  position: fixed;
+  left: 50%; bottom: 60px;
+  transform: translate(-50%, 12px);
+  background: rgba(43, 33, 24, .92);
+  color: #f4ece0;
+  padding: 10px 18px;
+  border-radius: 4px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  opacity: 0;
+  transition: .3s;
+  z-index: 200;
+  max-width: 85vw;
+  text-align: center;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- 结局页 ---------- */
+.ending-screen { text-align: center; padding-top: 60px; }
+.ending-screen h2 { letter-spacing: 8px; font-weight: normal; font-size: 22px; margin-bottom: 24px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+"use strict";
+/* ==================== js/data.js ==================== */
+/* ============================================================
+   当上白月光贵妃之后只想恃宠而骄
+   data.js —— 全部配置数据：角色 / 行动 / 事件 / 结局
+   文案填这里，逻辑不要动
+   ============================================================ */
+
+const CONFIG = {
+  gameTitle: "当上白月光贵妃之后只想恃宠而骄",
+  subtitle: "盛唐架空 · 三年宫阙",
+  totalYears: 3,
+  monthsPerYear: 12,
+  xunPerMonth: 3,        // 上旬 中旬 下旬
+  socialPerMonth: 2,     // 每月社交次数
+  startPoints: 20,       // 家境/财富/容貌/才情 总点数
+  moneyPerWealth: 100,   // 财富1点 = 100银子
+  politicsPerFamily: 100,// 家境1点 = 100政治影响力
+  talentPerStat: 1,      // 才情每点 = 才艺基础收益 +1 倍
+
+  // 主数值（0~100 建议区间，不强制截断）
+  stats: {
+    minxin:    { name: "民心",       init: 20 },
+    shanliang: { name: "善良",       init: 20 },
+    shengwang: { name: "声望",       init: 20 },
+    zhengzhi:  { name: "政治影响力", init: 0  },
+    youshan:   { name: "友善",       init: 20 },
+    junxin:    { name: "君心",       init: 20 },
+    caiyi:     { name: "才艺",       init: 0  },
+  },
+};
+
+/* ============================================================
+   一、角色表
+   type: emperor / fei / pin / guiren / daying
+   romanceThreshold: 好感达到多少开启恋爱线
+   ============================================================ */
+
+const CHARACTERS = [
+  {
+    id: "emperor",
+    name: "皇帝",
+    title: "当今圣上",
+    type: "emperor",
+    desc: "少年登基，眉目清冷，笑起来却有几分孩子气。",
+    favor: 30,               // 君心另算，这里是他个人好感
+    romanceThreshold: 75,
+    romanceLine: false,      // 皇帝无“私奔”，另算
+  },
+  {
+    id: "fei",
+    name: "淑妃",
+    title: "妃位 · 一人",
+    type: "fei",
+    desc: "出身世家，进退有度，眼里却总藏着一根刺。",
+    favor: 10,
+    romanceThreshold: 70,
+    romanceLine: true,
+  },
+  {
+    id: "pin_1",
+    name: "婉嫔",
+    title: "嫔位",
+    type: "pin",
+    desc: "画得一手好工笔，话不多，笑起来很轻。",
+    favor: 10,
+    romanceThreshold: 65,
+    romanceLine: true,
+  },
+  {
+    id: "pin_2",
+    name: "宁嫔",
+    title: "嫔位",
+    type: "pin",
+    desc: "性子直，会骑马，最看不得宫里那套虚礼。",
+    favor: 10,
+    romanceThreshold: 65,
+    romanceLine: true,
+  },
+  {
+    id: "pin_3",
+    name: "和嫔",
+    title: "嫔位",
+    type: "pin",
+    desc: "掌着宫中账目，算盘打得比谁都响。",
+    favor: 10,
+    romanceThreshold: 65,
+    romanceLine: true,
+  },
+  {
+    id: "guiren_1",
+    name: "兰贵人",
+    title: "贵人",
+    type: "guiren",
+    desc: "新入宫不过半年，眼睛亮得像刚下过雨。",
+    favor: 5,
+    romanceThreshold: 60,
+    romanceLine: true,
+  },
+  {
+    id: "guiren_2",
+    name: "翠贵人",
+    title: "贵人",
+    type: "guiren",
+    desc: "会唱小曲，性子软，见谁都先笑。",
+    favor: 5,
+    romanceThreshold: 60,
+    romanceLine: true,
+  },
+  {
+    id: "guiren_3",
+    name: "玉贵人",
+    title: "贵人",
+    type: "guiren",
+    desc: "沉默寡言，来得最晚，走得最迟。",
+    favor: 5,
+    romanceThreshold: 60,
+    romanceLine: true,
+  },
+  {
+    id: "daying",
+    name: "阿箬",
+    title: "答应",
+    type: "daying",
+    desc: "位份最低，怕人，也最记恩。",
+    favor: 5,
+    romanceThreshold: 55,
+    romanceLine: true,
+  },
+];
+
+/* ============================================================
+   二、行动表（每旬选一件）
+   costs: 消耗资源     gains: 获得数值
+   ============================================================ */
+
+const ACTIONS = [
+  {
+    id: "qin",
+    name: "抚琴",
+    desc: "在廊下抚一曲，指法渐熟。",
+    gains: { caiyi: 3, junxin: 1 },
+    need: {},
+  },
+  {
+    id: "hua",
+    name: "绣花",
+    desc: "一针一线，磨的是性子。",
+    gains: { caiyi: 2, youshan: 1 },
+    need: {},
+  },
+  {
+    id: "dance",
+    name: "习舞",
+    desc: "起舞于殿中，衣袂翻飞。",
+    gains: { caiyi: 3, shengwang: 1 },
+    need: {},
+  },
+  {
+    id: "duli",
+    name: "读书",
+    desc: "灯下翻卷，识得几分朝堂事。",
+    gains: { zhengzhi: 5 },
+    need: {},
+  },
+  {
+    id: "shizhou",
+    name: "施粥",
+    desc: "宫内开粥棚，施与寒苦之人。",
+    gains: { shanliang: 3, shengwang: 2, minxin: 3 },
+    costs: { money: 50 },
+    need: {},
+  },
+  {
+    id: "shinv",
+    name: "培养侍女",
+    desc: "打点身边人，眼线便多了几双。",
+    gains: { zhengzhi: 4 },
+    costs: { money: 30 },
+    need: {},
+  },
+  {
+    id: "chaochen",
+    name: "联络朝臣",
+    desc: "递一封帖子出去，门路便宽一分。",
+    gains: { zhengzhi: 8 },
+    costs: { money: 60 },
+    need: { zhengzhi: 0 },
+  },
+  {
+    id: "xiuxi",
+    name: "闲居",
+    desc: "什么都不做，只是躺着。",
+    gains: { junxin: 1 },
+    need: {},
+  },
+];
+
+/* ============================================================
+   三、事件表（按旬触发，year/month 从 1 开始）
+   type: challenge / special / hidden
+   require: 通关条件，满足任一即通关
+   ============================================================ */
+
+const EVENTS = [
+  {
+    id: "ev_1_upper",
+    year: 1, monthRange: [1, 6],
+    name: "众人为难",
+    type: "challenge",
+    trigger: "monthStart",
+    desc: "初来乍到，位份又高，宫里明里暗里的试探一齐涌来。",
+    pass: [
+      { stat: "youshan", value: 40, label: "以友善化解" },
+      { stat: "junxin",  value: 40, label: "以君心压场" },
+    ],
+    onPass: { shengwang: 5 },
+    onFail: { youshan: -5, junxin: -3 },
+  },
+  {
+    id: "ev_1_lower",
+    year: 1, monthRange: [7, 12],
+    name: "皇帝刁难",
+    type: "challenge",
+    trigger: "monthStart",
+    desc: "他忽然问起朝堂上的事，目光停在你脸上。",
+    pass: [
+      { stat: "junxin",   value: 45, label: "以君心应答" },
+      { stat: "zhengzhi", value: 200, label: "以政治影响力周旋" },
+    ],
+    onPass: { junxin: 8 },
+    onFail: { junxin: -5 },
+  },
+  {
+    id: "ev_2_jiangnan",
+    year: 2, monthRange: [4, 8],
+    name: "下江南",
+    type: "special",
+    trigger: "monthStart",
+    desc: "随驾南下，沿途风物与人心都可拾取。此期间一切收益翻倍。",
+    effect: { doubleGainMonths: true },
+  },
+  {
+    id: "ev_2_border",
+    year: 2, monthRange: [12, 12],
+    name: "边境起义",
+    type: "challenge",
+    trigger: "monthStart",
+    desc: "北境告急，朝中无人敢言。",
+    pass: [
+      { stat: "zhengzhi", value: 300, label: "以政治影响力平乱" },
+    ],
+    onPass: { shengwang: 10, zhengzhi: 20 },
+    onFail: { minxin: -8 },
+    // 隐藏成就单独判定
+    hidden: {
+      id: "achievement_muliao",
+      name: "幕僚",
+      desc: "你于帘后递上一策，皇帝依了。",
+      require: { zhengzhi: 400, caiyi: 60 },
+    },
+  },
+  {
+    id: "ev_3_mawei",
+    year: 3, monthRange: [7, 7],
+    name: "马嵬坡",
+    type: "challenge",
+    trigger: "monthStart",
+    desc: "六军不发。",
+    // TODO: 结局判定逻辑暂空，等大小姐设计
+    pass: [],
+    finalHook: true,
+  },
+];
+
+/* ============================================================
+   四、结局库（骨架，文案后填）
+   ============================================================ */
+
+const ENDINGS = [
+  { id: "end_privaterun_emperor",  name: "（待填）与皇帝的结局",   cond: null, text: "" },
+  { id: "end_privaterun_fei",      name: "（待填）与淑妃私奔",     cond: null, text: "" },
+  { id: "end_privaterun_pin_1",    name: "（待填）与婉嫔私奔",     cond: null, text: "" },
+  { id: "end_privaterun_pin_2",    name: "（待填）与宁嫔私奔",     cond: null, text: "" },
+  { id: "end_privaterun_pin_3",    name: "（待填）与和嫔私奔",     cond: null, text: "" },
+  { id: "end_privaterun_guiren_1", name: "（待填）与兰贵人私奔",   cond: null, text: "" },
+  { id: "end_privaterun_guiren_2", name: "（待填）与翠贵人私奔",   cond: null, text: "" },
+  { id: "end_privaterun_guiren_3", name: "（待填）与玉贵人私奔",   cond: null, text: "" },
+  { id: "end_privaterun_daying",   name: "（待填）与阿箬私奔",     cond: null, text: "" },
+  { id: "end_mawei_death",         name: "（待填）马嵬坡·殒",       cond: null, text: "" },
+  { id: "end_mawei_survive",       name: "（待填）马嵬坡·生",       cond: null, text: "" },
+];
+
+
+/* ==================== js/state.js ==================== */
+/* ============================================================
+   state.js —— 游戏状态、存档、回档
+   存档位置：浏览器 localStorage（单机，断网可用）
+   ============================================================ */
+
+const SAVE_PREFIX = "baiyueguang_save_";
+const AUTO_KEY    = SAVE_PREFIX + "auto";
+const SETTINGS_KEY= SAVE_PREFIX + "settings";
+
+/* ---------- 新建游戏 ---------- */
+function createNewState(distribution) {
+  // distribution: { family, wealth, appearance, talent }
+  const stats = {};
+  for (const k in CONFIG.stats) stats[k] = CONFIG.stats[k].init;
+
+  // 家境 → 政治影响力
+  stats.zhengzhi += distribution.family * CONFIG.politicsPerFamily;
+
+  const chars = {};
+  CHARACTERS.forEach(c => {
+    chars[c.id] = { favor: c.favor, romance: false };
+  });
+
+  return {
+    version: 1,
+    createdAt: Date.now(),
+
+    // 角色养成
+    distribution: { ...distribution },
+    appearance: distribution.appearance,
+
+    // 资源
+    money: distribution.wealth * CONFIG.moneyPerWealth,
+    talentBonus: distribution.talent * CONFIG.talentPerStat,
+
+    // 主数值
+    stats,
+
+    // 角色好感
+    characters: chars,
+
+    // 时间
+    year: 1,
+    month: 1,
+    xun: 1,          // 1上 2中 3下
+    socialLeft: CONFIG.socialPerMonth,
+
+    // 进度
+    eventsDone: [],      // 已处理事件 id
+    jiangnanActive: false,
+    achievements: [],
+
+    // 记录
+    log: [],             // 最近的行动记录
+    pendingEvent: null,  // 当前待处理事件
+
+    finished: false,
+    endingId: null,
+  };
+}
+
+/* ---------- 深拷贝 ---------- */
+function clone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+/* ---------- 时间推进 ---------- */
+function advanceTime(state) {
+  state.xun++;
+  if (state.xun > CONFIG.xunPerMonth) {
+    state.xun = 1;
+    state.month++;
+    state.socialLeft = CONFIG.socialPerMonth;
+    if (state.month > CONFIG.monthsPerYear) {
+      state.month = 1;
+      state.year++;
+    }
+  }
+}
+
+function timeLabel(state) {
+  const xunName = ["上旬", "中旬", "下旬"][state.xun - 1];
+  return `第${state.year}年 ${state.month}月${xunName}`;
+}
+
+/* ---------- 存档 ---------- */
+function saveToSlot(slot, state) {
+  try {
+    localStorage.setItem(SAVE_PREFIX + slot, JSON.stringify({
+      state: state,
+      savedAt: Date.now(),
+    }));
+    return true;
+  } catch (e) {
+    console.error("存档失败", e);
+    return false;
+  }
+}
+
+function loadFromSlot(slot) {
+  try {
+    const raw = localStorage.getItem(SAVE_PREFIX + slot);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch (e) {
+    console.error("读档失败", e);
+    return null;
+  }
+}
+
+function listSlots() {
+  const result = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key.startsWith(SAVE_PREFIX) && key !== AUTO_KEY && key !== SETTINGS_KEY) {
+      const slot = key.slice(SAVE_PREFIX.length);
+      try {
+        const d = JSON.parse(localStorage.getItem(key));
+        result.push({ slot, savedAt: d.savedAt, year: d.state?.year, month: d.state?.month });
+      } catch (e) { /* 忽略损坏存档 */ }
+    }
+  }
+  return result.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+}
+
+function deleteSlot(slot) {
+  localStorage.removeItem(SAVE_PREFIX + slot);
+}
+
+/* ---------- 回档（撤销） ---------- */
+/* 每次行动前把状态快照压进 undoStack，回档即弹出 */
+function pushUndo(undoStack, state) {
+  undoStack.push(clone(state));
+  if (undoStack.length > 20) undoStack.shift();  // 只留最近 20 步
+}
+
+function popUndo(undoStack) {
+  if (undoStack.length === 0) return null;
+  return undoStack.pop();
+}
+
+/* ---------- 槽位命名：找下一个空的手动档位 ---------- */
+function nextSlotName() {
+  const used = listSlots().map(s => s.slot);
+  for (let i = 1; i <= 20; i++) {
+    const name = "S" + i;
+    if (!used.includes(name)) return name;
+  }
+  return "S" + (used.length + 1);
+}
+
+/* ---------- 开局校验 ---------- */
+function validateDistribution(d) {
+  const total = d.family + d.wealth + d.appearance + d.talent;
+  if (total !== CONFIG.startPoints) return { ok: false, msg: `需恰好分配 ${CONFIG.startPoints} 点，当前 ${total} 点` };
+  for (const k in d) {
+    if (d[k] < 0) return { ok: false, msg: "不能为负数" };
+  }
+  return { ok: true };
+}
+
+
+/* ==================== js/engine.js ==================== */
+/* ============================================================
+   engine.js —— 回合推进 / 掷骰 / 事件判定 / 收益结算
+   ============================================================ */
+
+/* ---------- 掷骰 ---------- */
+function rollD6() {
+  return Math.floor(Math.random() * 6) + 1;
+}
+
+/* 社交判定：好感越高越容易成功；失败不扣分 */
+function socialCheck(state, charId) {
+  const char = CHARACTERS.find(c => c.id === charId);
+  if (!char) return { ok: false, msg: "查无此人" };
+
+  const favor = state.characters[charId].favor;
+  // 基础成功率 40%，好感每 10 点 +5%，上限 85%
+  const rate = Math.min(85, 40 + Math.floor(favor / 10) * 5) / 100;
+  const roll = Math.random();
+  const success = roll < rate;
+
+  if (success) {
+    const gain = 3 + rollD6();          // 4~9
+    addFavor(state, charId, gain);
+    return { ok: true, success: true, roll: roll, rate, gain, char };
+  }
+  return { ok: true, success: false, roll: roll, rate, gain: 0, char };
+}
+
+/* ---------- 好感 ---------- */
+function addFavor(state, charId, amount) {
+  const rec = state.characters[charId];
+  if (!rec) return;
+  rec.favor = Math.max(0, Math.min(100, rec.favor + amount));
+
+  // 恋爱线解锁
+  const char = CHARACTERS.find(c => c.id === charId);
+  if (char && char.romanceLine && !rec.romance && rec.favor >= char.romanceThreshold) {
+    rec.romance = true;
+    pushLog(state, `【心动】与${char.name}的情意，已然藏不住了。`);
+  }
+}
+
+/* ---------- 收益应用 ---------- */
+function applyGains(state, gains, multiplier = 1) {
+  if (!gains) return [];
+  const gained = [];
+  for (const k in gains) {
+    let v = gains[k] * multiplier;
+
+    // 才艺行动加成
+    if (k === "caiyi" && state.talentBonus) {
+      v += gains[k] * state.talentBonus;
+    }
+    // 江南翻倍
+    if (state.jiangnanActive) v *= 2;
+
+    if (state.stats[k] !== undefined) {
+      state.stats[k] += v;
+      gained.push({ key: k, name: CONFIG.stats[k].name, value: v });
+    }
+  }
+  return gained;
+}
+
+/* ---------- 消耗检查与应用 ---------- */
+function canAfford(state, costs) {
+  if (!costs) return true;
+  if (costs.money && state.money < costs.money) return false;
+  return true;
+}
+
+function applyCosts(state, costs) {
+  if (!costs) return;
+  if (costs.money) state.money -= costs.money;
+}
+
+/* ---------- 执行行动 ---------- */
+function doAction(state, actionId) {
+  const act = ACTIONS.find(a => a.id === actionId);
+  if (!act) return { ok: false, msg: "无此行动" };
+
+  if (!canAfford(state, act.costs)) {
+    return { ok: false, msg: "银子不够" };
+  }
+
+  applyCosts(state, act.costs);
+  const gained = applyGains(state, act.gains, 1);
+
+  // 记录
+  pushLog(state, `${timeLabel(state)}：${act.name}。` +
+    (gained.length ? `（${gained.map(g => `${g.name}+${g.value}`).join("、")}）` : ""));
+
+  // 时间推进
+  advanceTime(state);
+
+  // 检查新的事件
+  checkEvents(state);
+
+  return { ok: true, action: act, gained };
+}
+
+/* ---------- 送礼 ---------- */
+function doGift(state, charId, moneyCost) {
+  if (state.money < moneyCost) return { ok: false, msg: "银子不够" };
+  state.money -= moneyCost;
+  const gain = Math.ceil(moneyCost / 10);   // 花钱越多好感越多
+  addFavor(state, charId, gain);
+  const char = CHARACTERS.find(c => c.id === charId);
+  pushLog(state, `向${char.name}赠礼，耗银 ${moneyCost} 两（好感 +${gain}）。`);
+  return { ok: true, char, gain };
+}
+
+/* ---------- 日志 ---------- */
+function pushLog(state, text) {
+  state.log.unshift(text);
+  if (state.log.length > 100) state.log.pop();
+}
+
+/* ---------- 事件触发 ---------- */
+/* 规则：每个事件在其起始月的“任意一旬首次检查时”触发一次，
+   不要求必须在上旬，否则开局那一下就跳过了。 */
+function checkEvents(state) {
+  for (const ev of EVENTS) {
+    if (state.eventsDone.includes(ev.id)) continue;
+    if (state.year !== ev.year) continue;
+
+    const [mStart, mEnd] = ev.monthRange;
+    if (state.month < mStart || state.month > mEnd) continue;
+
+    if (ev.finalHook) {
+      state.pendingEvent = ev.id;
+      state.finished = true;
+      return;   // 终局：等大小姐补逻辑
+    }
+
+    if (ev.type === "special" && ev.effect && ev.effect.doubleGainMonths) {
+      state.jiangnanActive = true;
+      state.eventsDone.push(ev.id);
+      pushLog(state, `【${ev.name}】${ev.desc}`);
+      continue;   // 特殊事件不占回合，继续检查其他事件
+    }
+
+    state.pendingEvent = ev.id;
+    return;
+  }
+
+  // 江南期结束
+  const jn = EVENTS.find(e => e.id === "ev_2_jiangnan");
+  if (state.eventsDone.includes("ev_2_jiangnan") &&
+      state.year === 2 && state.month > 8 && state.jiangnanActive) {
+    state.jiangnanActive = false;
+    pushLog(state, "江南一行已尽，回到长安。");
+  }
+}
+
+/* ---------- 事件结算 ---------- */
+function resolveEvent(state, eventId, chosenIndex) {
+  const ev = EVENTS.find(e => e.id === eventId);
+  if (!ev) return { ok: false, msg: "无此事件" };
+
+  // 终局：判定规则尚未填入，先按“未定结局”收尾，不留死路
+  if (ev.finalHook) {
+    state.eventsDone.push(ev.id);
+    state.pendingEvent = null;
+    state.finished = true;
+    state.endingId = "end_pending";
+    pushLog(state, `【${ev.name}】尘埃未定。`);
+    return { ok: true, event: ev, pass: false, chosen: null, achievement: null, pending: true };
+  }
+
+  const chosen = ev.pass[chosenIndex];
+  const statVal = chosen ? (state.stats[chosen.stat] || 0) : 0;
+  const isPass = chosen && statVal >= chosen.value;
+
+  if (isPass) applyGains(state, ev.onPass, 1);
+  else if (ev.onFail) applyGains(state, ev.onFail, 1);
+
+  state.eventsDone.push(ev.id);
+
+  // 隐藏成就
+  let achievement = null;
+  if (ev.hidden && isPass) {
+    const req = ev.hidden.require;
+    let ok = true;
+    for (const k in req) {
+      if ((state.stats[k] || 0) < req[k]) { ok = false; break; }
+    }
+    if (ok && !state.achievements.includes(ev.hidden.id)) {
+      state.achievements.push(ev.hidden.id);
+      achievement = ev.hidden;
+      pushLog(state, `【成就】${ev.hidden.name}——${ev.hidden.desc}`);
+    }
+  }
+
+  pushLog(state, `【${ev.name}】${isPass ? "过关。" : "未过关。"}`);
+  state.pendingEvent = null;
+
+  return { ok: true, event: ev, pass: isPass, chosen, achievement };
+}
+
+/* ==================== js/ui.js ==================== */
+/* ============================================================
+   ui.js —— 界面渲染与交互
+   ============================================================ */
+
+let G = {
+  state: null,
+  undoStack: [],
+  screen: "title",     // title / alloc / main / event / ending
+  message: "",
+  alloc: { family: 0, wealth: 0, appearance: 0, talent: 0 },
+};
+
+const $ = sel => document.querySelector(sel);
+
+/* ---------- 屏幕切换 ---------- */
+function showScreen(name) {
+  G.screen = name;
+  render();
+}
+
+/* ---------- 主渲染 ---------- */
+function render() {
+  const app = $("#app");
+  if (G.screen === "title")       app.innerHTML = viewTitle();
+  else if (G.screen === "alloc")  app.innerHTML = viewAlloc();
+  else if (G.screen === "main")   app.innerHTML = viewMain();
+  else if (G.screen === "event")  app.innerHTML = viewEvent();
+  else if (G.screen === "ending") app.innerHTML = viewEnding();
+
+  bindEvents();
+}
+
+/* ---------- 标题页 ---------- */
+function viewTitle() {
+  const slots = listSlots();
+  const slotHtml = slots.length
+    ? slots.map(s => `
+      <div class="slot-row">
+        <span>${s.slot === "auto" ? "自动存档" : "存档 · " + s.slot}</span>
+        <span class="slot-time">第${s.year}年${s.month}月</span>
+        <button class="btn small" data-load-slot="${s.slot}">读取</button>
+      </div>`).join("")
+    : `<div class="empty">暂无存档</div>`;
+
+  return `
+  <div class="screen title-screen">
+    <div class="title-block">
+      <h1>${CONFIG.gameTitle}</h1>
+      <p class="sub">${CONFIG.subtitle}</p>
+    </div>
+    <div class="title-actions">
+      <button class="btn primary" data-act="newgame">开 局</button>
+      <button class="btn" data-act="continue" ${slots.length ? "" : "disabled"}>继 续</button>
+    </div>
+    <div class="slot-panel">
+      <h3>存档</h3>
+      ${slotHtml}
+    </div>
+  </div>`;
+}
+
+/* ---------- 分配点数页 ---------- */
+function viewAlloc() {
+  const a = G.alloc;
+  const total = a.family + a.wealth + a.appearance + a.talent;
+  const left = CONFIG.startPoints - total;
+
+  const rows = [
+    { key: "family",     name: "家 境", hint: `每点 = ${CONFIG.politicsPerFamily} 政治影响力` },
+    { key: "wealth",     name: "财 富", hint: `每点 = ${CONFIG.moneyPerWealth} 两银子` },
+    { key: "appearance", name: "容 貌", hint: "影响初始评价" },
+    { key: "talent",     name: "才 情", hint: `学习才艺时额外 +${CONFIG.talentPerStat} 倍收益` },
+  ];
+
+  return `
+  <div class="screen alloc-screen">
+    <h2>分 配</h2>
+    <p class="sub">家境、财富、容貌、才情，共 ${CONFIG.startPoints} 点。</p>
+    <div class="alloc-list">
+      ${rows.map(r => `
+        <div class="alloc-row">
+          <div class="alloc-name">${r.name}<small>${r.hint}</small></div>
+          <div class="alloc-ctrl">
+            <button class="btn tiny" data-dec="${r.key}">−</button>
+            <span class="alloc-val" id="val-${r.key}">${a[r.key]}</span>
+            <button class="btn tiny" data-inc="${r.key}">+</button>
+          </div>
+        </div>`).join("")}
+    </div>
+    <div class="alloc-total">
+      剩余点数：<span id="points-left">${left}</span>
+    </div>
+    <div class="alloc-actions">
+      <button class="btn" data-act="back-title">返回</button>
+      <button class="btn primary" data-act="startgame" ${left === 0 ? "" : "disabled"}>入 宫</button>
+    </div>
+  </div>`;
+}
+
+/* ---------- 主界面 ---------- */
+function viewMain() {
+  const s = G.state;
+  const statLabels = ["minxin", "shanliang", "shengwang", "zhengzhi", "youshan", "junxin", "caiyi"];
+
+  return `
+  <div class="screen main-screen">
+    <header class="topbar">
+      <div class="time">${timeLabel(s)}</div>
+      <div class="cash">银 ${s.money}</div>
+      <div class="social">社交 ${s.socialLeft}/${CONFIG.socialPerMonth}</div>
+      <button class="btn tiny" data-act="menu">☰</button>
+    </header>
+
+    <section class="stats-panel">
+      ${statLabels.map(k => `
+        <div class="stat-item">
+          <span class="stat-name">${CONFIG.stats[k].name}</span>
+          <span class="stat-val">${Math.round(s.stats[k])}</span>
+        </div>`).join("")}
+    </section>
+
+    ${s.jiangnanActive ? `<div class="banner">下江南 · 一切收益翻倍</div>` : ""}
+
+    <section class="tab-bar">
+      <button class="tab active" data-tab="act">行 动</button>
+      <button class="tab" data-tab="social">社 交</button>
+      <button class="tab" data-tab="gift">送 礼</button>
+      <button class="tab" data-tab="people">众 人</button>
+    </section>
+
+    <section class="tab-content" id="tab-content">
+      ${renderTab("act")}
+    </section>
+
+    <section class="log-panel">
+      <h3>近 事</h3>
+      <div class="log-list">
+        ${s.log.slice(0, 6).map(l => `<div class="log-item">${l}</div>`).join("") || `<div class="empty">暂无记录</div>`}
+      </div>
+    </section>
+  </div>`;
+}
+
+/* ---------- 分页内容 ---------- */
+let currentTab = "act";
+
+function renderTab(tab) {
+  currentTab = tab;
+  const s = G.state;
+
+  if (tab === "act") {
+    return `<div class="action-grid">
+      ${ACTIONS.map(a => {
+        const costText = a.costs && a.costs.money ? `<span class="cost">银 ${a.costs.money}</span>` : "";
+        return `<button class="action-card" data-act-action="${a.id}">
+          <div class="action-name">${a.name}${costText}</div>
+          <div class="action-desc">${a.desc}</div>
+        </button>`;
+      }).join("")}
+    </div>`;
+  }
+
+  if (tab === "social") {
+    if (s.socialLeft <= 0) return `<div class="empty">本月社交次数已用尽。</div>`;
+    return `<div class="people-list">
+      ${CHARACTERS.map(c => {
+        const f = s.characters[c.id].favor;
+        return `<button class="person-card" data-act-social="${c.id}">
+          <div class="person-name">${c.name} <span class="person-title">${c.title}</span></div>
+          <div class="favor-bar"><div class="favor-fill" style="width:${f}%"></div></div>
+          <div class="favor-num">好感 ${f}</div>
+        </button>`;
+      }).join("")}
+    </div>`;
+  }
+
+  if (tab === "gift") {
+    return `<div class="people-list">
+      ${CHARACTERS.map(c => {
+        const f = s.characters[c.id].favor;
+        return `<div class="person-card">
+          <div class="person-name">${c.name} <span class="person-title">${c.title}</span></div>
+          <div class="favor-num">好感 ${f}</div>
+          <div class="gift-row">
+            <button class="btn tiny" data-act-gift="${c.id}" data-cost="10">赠薄礼 银10</button>
+            <button class="btn tiny" data-act-gift="${c.id}" data-cost="50">赠厚礼 银50</button>
+            <button class="btn tiny" data-act-gift="${c.id}" data-cost="100">赠重礼 银100</button>
+          </div>
+        </div>`;
+      }).join("")}
+    </div>`;
+  }
+
+  if (tab === "people") {
+    return `<div class="people-list">
+      ${CHARACTERS.map(c => {
+        const rec = s.characters[c.id];
+        return `<div class="person-card">
+          <div class="person-name">${c.name} <span class="person-title">${c.title}</span></div>
+          <div class="person-desc">${c.desc}</div>
+          <div class="favor-bar"><div class="favor-fill" style="width:${rec.favor}%"></div></div>
+          <div class="favor-num">
+            好感 ${rec.favor}
+            ${rec.romance ? `<span class="romance-tag">心意相通</span>` : ""}
+          </div>
+        </div>`;
+      }).join("")}
+    </div>`;
+  }
+
+  return "";
+}
+
+/* ---------- 事件页 ---------- */
+function viewEvent() {
+  const s = G.state;
+  const ev = EVENTS.find(e => e.id === s.pendingEvent);
+  if (!ev) return `<div class="empty">无待处理事件</div>`;
+
+  if (ev.finalHook) {
+    return `
+    <div class="screen event-screen">
+      <h2>${ev.name}</h2>
+      <p class="event-desc">${ev.desc}</p>
+      <div class="placeholder">
+        （结局判定规则尚未填入，此处先按「尘埃未定」收尾。）
+      </div>
+      <button class="btn primary" data-act-resolve="-1">落 下 帷 幕</button>
+    </div>`;
+  }
+
+  return `
+  <div class="screen event-screen">
+    <h2>${ev.name}</h2>
+    <p class="event-desc">${ev.desc}</p>
+    <div class="event-options">
+      ${ev.pass.map((p, i) => {
+        const cur = Math.round(s.stats[p.stat] || 0);
+        const enough = cur >= p.value;
+        return `<button class="btn option ${enough ? "ok" : "bad"}" data-act-resolve="${i}">
+          ${p.label}
+          <small>需 ${CONFIG.stats[p.stat].name} ${p.value}（当前 ${cur}）</small>
+        </button>`;
+      }).join("")}
+    </div>
+  </div>`;
+}
+
+/* ---------- 结局页 ---------- */
+function viewEnding() {
+  const s = G.state;
+  const end = s && s.endingId ? ENDINGS.find(e => e.id === s.endingId) : null;
+  const title = end ? end.name : "尘 埃 未 定";
+  const text = (end && end.text) ? end.text : "马嵬坡的风还没停，你的去处也还没有写下。";
+
+  return `
+  <div class="screen ending-screen">
+    <h2>${title}</h2>
+    <p class="event-desc">${text}</p>
+    <button class="btn" data-act="back-title">回到标题</button>
+  </div>`;
+}
+
+/* ---------- 事件绑定 ---------- */
+function bindEvents() {
+  document.querySelectorAll("[data-act]").forEach(el => {
+    el.onclick = () => handleAct(el.dataset.act);
+  });
+
+  document.querySelectorAll("[data-inc]").forEach(el => {
+    el.onclick = () => {
+      const k = el.dataset.inc;
+      const total = G.alloc.family + G.alloc.wealth + G.alloc.appearance + G.alloc.talent;
+      if (total < CONFIG.startPoints) { G.alloc[k]++; render(); }
+    };
+  });
+
+  document.querySelectorAll("[data-dec]").forEach(el => {
+    el.onclick = () => {
+      const k = el.dataset.dec;
+      if (G.alloc[k] > 0) { G.alloc[k]--; render(); }
+    };
+  });
+
+  document.querySelectorAll("[data-tab]").forEach(el => {
+    el.onclick = () => {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      el.classList.add("active");
+      $("#tab-content").innerHTML = renderTab(el.dataset.tab);
+      bindEvents();
+    };
+  });
+
+  document.querySelectorAll("[data-act-action]").forEach(el => {
+    el.onclick = () => {
+      pushUndo(G.undoStack, G.state);
+      const res = doAction(G.state, el.dataset.actAction);
+      if (!res.ok) { toast(res.msg); popUndo(G.undoStack); return; }
+      autoSave();
+      if (G.state.finished) showScreen("ending");
+      else if (G.state.pendingEvent) showScreen("event");
+      else render();
+    };
+  });
+
+  document.querySelectorAll("[data-act-social]").forEach(el => {
+    el.onclick = () => {
+      if (G.state.socialLeft <= 0) { toast("本月社交次数已用尽"); return; }
+      pushUndo(G.undoStack, G.state);
+      G.state.socialLeft--;
+      const r = socialCheck(G.state, el.dataset.actSocial);
+      autoSave();
+      toast(r.success ? `与${r.char.name}交谈甚欢（好感 +${r.gain}）` : `与${r.char.name}话不投机`);
+      render();
+    };
+  });
+
+  document.querySelectorAll("[data-act-gift]").forEach(el => {
+    el.onclick = () => {
+      const cost = parseInt(el.dataset.cost, 10);
+      pushUndo(G.undoStack, G.state);
+      const r = doGift(G.state, el.dataset.actGift, cost);
+      if (!r.ok) { toast(r.msg); popUndo(G.undoStack); return; }
+      autoSave();
+      toast(`赠礼成功（${r.char.name} 好感 +${r.gain}）`);
+      render();
+    };
+  });
+
+  document.querySelectorAll("[data-act-resolve]").forEach(el => {
+    el.onclick = () => {
+      const idx = parseInt(el.dataset.actResolve, 10);
+      const r = resolveEvent(G.state, G.state.pendingEvent, idx);
+      autoSave();
+      if (r.achievement) toast(`解锁成就：${r.achievement.name}`);
+      if (r.pending) showScreen("ending");
+      else showScreen("main");
+    };
+  });
+
+  document.querySelectorAll("[data-load-slot]").forEach(el => {
+    el.onclick = () => {
+      const d = loadFromSlot(el.dataset.loadSlot);
+      if (d) { enterLoadedState(d.state); }
+    };
+  });
+}
+
+/* ---------- 动作 ---------- */
+function handleAct(act) {
+  if (act === "newgame") {
+    G.alloc = { family: 0, wealth: 0, appearance: 0, talent: 0 };
+    showScreen("alloc");
+  } else if (act === "back-title") {
+    showScreen("title");
+  } else if (act === "back-main") {
+    showScreen("main");
+  } else if (act === "startgame") {
+    const v = validateDistribution(G.alloc);
+    if (!v.ok) { toast(v.msg); return; }
+    G.state = createNewState(G.alloc);
+    G.undoStack = [];
+    autoSave();
+    showScreen("main");
+  } else if (act === "continue") {
+    const d = loadFromSlot("auto");
+    if (d) { enterLoadedState(d.state); }
+  } else if (act === "menu") {
+    openMenu();
+  }
+}
+
+/* ---------- 读档后跳到正确页面 ---------- */
+function enterLoadedState(st) {
+  G.state = st;
+  G.undoStack = [];
+  if (st.finished) showScreen("ending");
+  else if (st.pendingEvent) showScreen("event");
+  else showScreen("main");
+}
+
+/* ---------- 自动存档 ---------- */
+function autoSave() {
+  saveToSlot("auto", G.state);
+}
+
+/* ---------- 提示 ---------- */
+function toast(msg) {
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.classList.add("show"), 10);
+  setTimeout(() => {
+    el.classList.remove("show");
+    setTimeout(() => el.remove(), 300);
+  }, 1800);
+}
+
+/* ---------- 菜单 ---------- */
+function openMenu() {
+  const slots = listSlots();
+  const html = `
+  <div class="modal-mask" id="modal">
+    <div class="modal">
+      <h3>菜 单</h3>
+      <button class="btn wide" data-menu="save">存 档</button>
+      <button class="btn wide" data-menu="load">读 档</button>
+      <button class="btn wide" data-menu="undo">回 档（撤销上一步）</button>
+      <button class="btn wide" data-menu="title">回到标题</button>
+      <button class="btn wide ghost" data-menu="close">关 闭</button>
+      <div class="slot-panel inner">
+        ${slots.map(s => `<div class="slot-row">
+          <span>${s.slot}</span>
+          <span class="slot-time">第${s.year}年${s.month}月</span>
+          <button class="btn tiny" data-load-slot="${s.slot}">读取</button>
+          <button class="btn tiny ghost" data-del-slot="${s.slot}">删</button>
+        </div>`).join("") || `<div class="empty">暂无存档</div>`}
+      </div>
+    </div>
+  </div>`;
+  document.body.insertAdjacentHTML("beforeend", html);
+
+  const close = () => { const m = $("#modal"); if (m) m.remove(); };
+  $("#modal").onclick = e => { if (e.target.id === "modal") close(); };
+
+  document.querySelectorAll("[data-menu]").forEach(el => {
+    el.onclick = () => {
+      const m = el.dataset.menu;
+      if (m === "save") {
+        const slot = nextSlotName();
+        saveToSlot(slot, G.state);
+        toast("已存档：" + slot);
+        close();
+      } else if (m === "load") {
+        toast("请从下方存档列表选择");
+      } else if (m === "undo") {
+        const prev = popUndo(G.undoStack);
+        if (prev) { G.state = prev; toast("已回档"); close(); render(); }
+        else toast("没有可回退的步骤");
+      } else if (m === "title") {
+        close(); showScreen("title");
+      } else if (m === "close") {
+        close();
+      }
+    };
+  });
+
+  document.querySelectorAll("[data-load-slot]").forEach(el => {
+    el.onclick = () => {
+      const d = loadFromSlot(el.dataset.loadSlot);
+      if (d) { close(); enterLoadedState(d.state); }
+    };
+  });
+
+  document.querySelectorAll("[data-del-slot]").forEach(el => {
+    el.onclick = () => {
+      deleteSlot(el.dataset.delSlot);
+      close();
+      openMenu();
+    };
+  });
+}
+
+/* ---------- 启动 ---------- */
+window.addEventListener("DOMContentLoaded", () => {
+  render();
+});
+})();
+</script>
+</body>
+</html>
